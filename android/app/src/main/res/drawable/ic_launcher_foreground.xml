@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Background circle with gradient effect -->
+    <path
+        android:fillColor="#FF6B35"
+        android:pathData="M54,54m-48,0a48,48 0,1 1,96 0a48,48 0,1 1,-96 0" />
+    
+    <!-- Inner circle for depth -->
+    <path
+        android:fillColor="#FF8C42"
+        android:pathData="M54,54m-40,0a40,40 0,1 1,80 0a40,40 0,1 1,-80 0" />
+    
+    <!-- Bitcoin symbol (₿) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,35L54,73M48,35L48,73M42,35L42,73M36,35L36,73M30,35L30,73M24,35L24,73M18,35L18,73M12,35L12,73M6,35L6,73M0,35L0,73" />
+    
+    <!-- Crypto chart trend line -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:pathData="M25,65L35,55L45,60L55,40L65,50L75,35L85,45" />
+    
+    <!-- Digital nodes -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M25,25m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M75,25m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,20m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+    
+    <!-- Blockchain connection lines -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1"
+        android:pathData="M25,25L50,20L75,25" />
+</vector> 

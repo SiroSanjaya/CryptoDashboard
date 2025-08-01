@@ -26,6 +26,8 @@ import QuickSettings from '../components/QuickSettings';
 import OnboardingCard from '../components/OnboardingCard';
 import MenuModal from '../components/MenuModal';
 import NotificationModal from '../components/NotificationModal';
+import PriceAlertModal from '../components/PriceAlertModal';
+import InteractiveChart from '../components/InteractiveChart';
 
 const DashboardScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState<'portfolio' | 'market' | 'trades' | 'news' | 'charts'>('portfolio');
@@ -43,6 +45,9 @@ const DashboardScreen: React.FC = () => {
   const [showOnboarding, setShowOnboarding] = useState(true);
   const [showMenuModal, setShowMenuModal] = useState(false);
   const [showNotificationModal, setShowNotificationModal] = useState(false);
+  const [showPriceAlertModal, setShowPriceAlertModal] = useState(false);
+  const [selectedCryptoForAlert, setSelectedCryptoForAlert] = useState<any>(null);
+  const [priceAlerts, setPriceAlerts] = useState<any[]>([]);
 
   const handleMenuPress = () => {
     setShowMenuModal(true);
@@ -100,6 +105,16 @@ const DashboardScreen: React.FC = () => {
     showToast(`${action} action triggered!`, 'success');
   };
 
+  const handleSetPriceAlert = (alert: any) => {
+    setPriceAlerts([...priceAlerts, alert]);
+    showToast(`Price alert set for ${alert.cryptoSymbol}!`, 'success');
+  };
+
+  const handleCryptoLongPress = (crypto: any) => {
+    setSelectedCryptoForAlert(crypto);
+    setShowPriceAlertModal(true);
+  };
+
   // Filter crypto data based on search query
   const filteredCryptoData = mockCryptoData.filter(crypto =>
     crypto.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -150,6 +165,7 @@ const DashboardScreen: React.FC = () => {
                 key={holding.id}
                 crypto={holding}
                 onPress={() => handleCryptoPress(holding)}
+                onLongPress={() => handleCryptoLongPress(holding)}
               />
             ))}
 
@@ -276,19 +292,46 @@ const DashboardScreen: React.FC = () => {
           </>
         );
 
-      case 'charts':
-        return (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyStateIcon}>📈</Text>
-            <Text style={styles.emptyStateTitle}>Advanced Charts</Text>
-            <Text style={styles.emptyStateText}>
-              Interactive charts and technical analysis tools will be available here.
-            </Text>
-            <TouchableOpacity style={styles.emptyStateButton} onPress={() => showToast('Charts feature coming soon!', 'info')}>
-              <Text style={styles.emptyStateButtonText}>Explore Charts</Text>
-            </TouchableOpacity>
-          </View>
-        );
+             case 'charts':
+         return (
+           <>
+             <View style={styles.sectionHeader}>
+               <Text style={styles.sectionTitle}>Interactive Charts</Text>
+               <TouchableOpacity onPress={() => showToast('Chart data refreshed!', 'success')}>
+                 <Text style={styles.viewAllText}>Refresh</Text>
+               </TouchableOpacity>
+             </View>
+             
+             <InteractiveChart
+               data={[45000, 46500, 43200, 47800, 49200, 48500, 51000, 49500, 52000, 53500]}
+               labels={['9AM', '10AM', '11AM', '12PM', '1PM', '2PM', '3PM', '4PM', '5PM', '6PM']}
+               isPositive={true}
+               onTimeframeChange={(timeframe) => showToast(`${timeframe} timeframe selected!`, 'info')}
+             />
+             
+             <View style={styles.sectionHeader}>
+               <Text style={styles.sectionTitle}>Price Alerts</Text>
+               <TouchableOpacity onPress={() => showToast('Alert management coming soon!', 'info')}>
+                 <Text style={styles.viewAllText}>Manage</Text>
+               </TouchableOpacity>
+             </View>
+             
+             {priceAlerts.length > 0 ? (
+               priceAlerts.map((alert, index) => (
+                 <View key={index} style={styles.alertItem}>
+                   <Text style={styles.alertCrypto}>{alert.cryptoSymbol}</Text>
+                   <Text style={styles.alertPrice}>${alert.targetPrice}</Text>
+                   <Text style={styles.alertType}>{alert.alertType === 'above' ? 'Above' : 'Below'}</Text>
+                 </View>
+               ))
+             ) : (
+               <View style={styles.emptyAlerts}>
+                 <Text style={styles.emptyAlertsText}>No price alerts set</Text>
+                 <Text style={styles.emptyAlertsSubtext}>Long press on any crypto to set alerts</Text>
+               </View>
+             )}
+           </>
+         );
 
       default:
         return null;
@@ -423,20 +466,35 @@ const DashboardScreen: React.FC = () => {
         />
       </Modal>
 
-      {/* Notification Modal */}
-      <Modal
-        visible={showNotificationModal}
-        onClose={() => setShowNotificationModal(false)}
-        title=""
-      >
-        <NotificationModal
-          onClose={() => setShowNotificationModal(false)}
-          onNotificationAction={handleNotificationAction}
-        />
-      </Modal>
-    </View>
-  );
-};
+             {/* Notification Modal */}
+       <Modal
+         visible={showNotificationModal}
+         onClose={() => setShowNotificationModal(false)}
+         title=""
+       >
+         <NotificationModal
+           onClose={() => setShowNotificationModal(false)}
+           onNotificationAction={handleNotificationAction}
+         />
+       </Modal>
+
+       {/* Price Alert Modal */}
+       <Modal
+         visible={showPriceAlertModal}
+         onClose={() => setShowPriceAlertModal(false)}
+         title=""
+       >
+         {selectedCryptoForAlert && (
+           <PriceAlertModal
+             crypto={selectedCryptoForAlert}
+             onClose={() => setShowPriceAlertModal(false)}
+             onAlertSet={handleSetPriceAlert}
+           />
+         )}
+       </Modal>
+     </View>
+   );
+ };
 
 const styles = StyleSheet.create({
   container: {
@@ -635,6 +693,51 @@ const styles = StyleSheet.create({
   },
   fabText: {
     fontSize: 24,
+  },
+  alertItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    padding: 16,
+    marginHorizontal: 16,
+    marginBottom: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  alertCrypto: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#ffffff',
+  },
+  alertPrice: {
+    fontSize: 14,
+    color: '#667eea',
+    fontWeight: '600',
+  },
+  alertType: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.7)',
+    backgroundColor: 'rgba(102, 126, 234, 0.2)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  emptyAlerts: {
+    alignItems: 'center',
+    paddingVertical: 40,
+    paddingHorizontal: 20,
+  },
+  emptyAlertsText: {
+    fontSize: 16,
+    color: 'rgba(255, 255, 255, 0.7)',
+    marginBottom: 8,
+  },
+  emptyAlertsSubtext: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.5)',
+    textAlign: 'center',
   },
 });
 

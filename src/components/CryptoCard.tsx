@@ -13,11 +13,12 @@ import { CryptoData, formatCurrency, formatNumber, formatPercentage } from '../u
 interface CryptoCardProps {
   crypto: CryptoData;
   onPress?: () => void;
+  onLongPress?: () => void;
 }
 
 const { width } = Dimensions.get('window');
 
-const CryptoCard: React.FC<CryptoCardProps> = ({ crypto, onPress }) => {
+const CryptoCard: React.FC<CryptoCardProps> = ({ crypto, onPress, onLongPress }) => {
   const isPositive = crypto.changePercent24h >= 0;
 
   const getGradientColors = () => {
@@ -29,7 +30,11 @@ const CryptoCard: React.FC<CryptoCardProps> = ({ crypto, onPress }) => {
   };
 
   return (
-    <TouchableOpacity onPress={onPress} style={styles.container}>
+    <TouchableOpacity 
+      onPress={onPress} 
+      onLongPress={onLongPress}
+      style={styles.container}
+    >
       <LinearGradient
         colors={getGradientColors()}
         style={styles.gradient}

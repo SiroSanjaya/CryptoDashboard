@@ -17,13 +17,13 @@ const MarketCryptoCard: React.FC<MarketCryptoCardProps> = ({ crypto, onPress }) 
   const isPositive = crypto.changePercent24h >= 0;
 
   return (
-    <TouchableOpacity onPress={onPress} style={styles.container}>
+    <TouchableOpacity onPress={onPress} style={styles.container} activeOpacity={0.7}>
       <View style={styles.rankContainer}>
         <Text style={styles.rankText}>#{crypto.rank}</Text>
       </View>
       
       <View style={styles.cryptoInfo}>
-        <CryptoLogo symbol={crypto.symbol} name={crypto.name} size={24} />
+        <CryptoLogo symbol={crypto.symbol} name={crypto.name} size={20} />
         <View style={styles.nameContainer}>
           <Text style={styles.cryptoName}>{crypto.name}</Text>
           <Text style={styles.cryptoSymbol}>{crypto.symbol}</Text>
@@ -51,24 +51,24 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     marginHorizontal: 16,
-    marginVertical: 4,
+    marginVertical: 2,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   rankContainer: {
-    width: 30,
+    width: 24,
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: 10,
   },
   rankText: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: 'rgba(255, 255, 255, 0.7)',
+    fontSize: 10,
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.5)',
   },
   cryptoInfo: {
     flexDirection: 'row',
@@ -76,67 +76,67 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   nameContainer: {
-    marginLeft: 12,
+    marginLeft: 10,
     flex: 1,
   },
   cryptoName: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '600',
     color: '#ffffff',
-    marginBottom: 2,
+    marginBottom: 1,
   },
   cryptoSymbol: {
-    fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.6)',
+    fontSize: 9,
+    color: 'rgba(255, 255, 255, 0.5)',
     fontWeight: '500',
   },
   priceContainer: {
     alignItems: 'flex-end',
-    marginRight: 16,
-    minWidth: 80,
+    marginRight: 12,
+    minWidth: 70,
   },
   price: {
-    fontSize: 14,
-    fontWeight: 'bold',
+    fontSize: 12,
+    fontWeight: '600',
     color: '#ffffff',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   changeContainer: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 8,
-    minWidth: 50,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 4,
+    minWidth: 40,
     alignItems: 'center',
   },
   positive: {
-    backgroundColor: 'rgba(34, 197, 94, 0.2)',
+    backgroundColor: 'rgba(34, 197, 94, 0.15)',
   },
   negative: {
-    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+    backgroundColor: 'rgba(239, 68, 68, 0.15)',
   },
   changeText: {
-    fontSize: 10,
-    fontWeight: 'bold',
+    fontSize: 8,
+    fontWeight: '600',
   },
   positiveText: {
-    color: '#22c55e',
+    color: '#10b981',
   },
   negativeText: {
     color: '#ef4444',
   },
   marketCapContainer: {
     alignItems: 'flex-end',
-    minWidth: 60,
+    minWidth: 50,
   },
   marketCapLabel: {
-    fontSize: 9,
-    color: 'rgba(255, 255, 255, 0.5)',
-    marginBottom: 2,
+    fontSize: 7,
+    color: 'rgba(255, 255, 255, 0.4)',
+    marginBottom: 1,
   },
   marketCapValue: {
-    fontSize: 11,
+    fontSize: 9,
     color: '#ffffff',
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });
 

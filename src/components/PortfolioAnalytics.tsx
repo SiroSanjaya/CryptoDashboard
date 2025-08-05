@@ -1,235 +1,194 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   ScrollView,
+  TouchableOpacity,
+  Dimensions,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
+const { width } = Dimensions.get('window');
+
 interface PortfolioAnalyticsProps {
-  portfolio: any;
+  portfolio: {
+    totalValue: number;
+    totalInvested: number;
+    totalProfit: number;
+    profitPercentage: number;
+    bestPerformer: {
+      symbol: string;
+      profit: number;
+      percentage: number;
+    };
+    worstPerformer: {
+      symbol: string;
+      loss: number;
+      percentage: number;
+    };
+    riskScore: number;
+    diversificationScore: number;
+    monthlyPerformance: number[];
+  };
 }
 
 const PortfolioAnalytics: React.FC<PortfolioAnalyticsProps> = ({ portfolio }) => {
-  const [selectedPeriod, setSelectedPeriod] = useState('1M');
-  const [selectedMetric, setSelectedMetric] = useState('performance');
-
-  const periods = ['1W', '1M', '3M', '6M', '1Y', 'ALL'];
-  const metrics = ['performance', 'allocation', 'risk', 'insights'];
-
-  const performanceData = [
-    { label: 'Total Return', value: '+15.2%', color: '#22c55e' },
-    { label: 'Best Performer', value: 'ETH +28.4%', color: '#22c55e' },
-    { label: 'Worst Performer', value: 'ADA -5.2%', color: '#ef4444' },
-    { label: 'Volatility', value: '12.4%', color: '#f59e0b' },
-  ];
-
-  const allocationData = [
-    { asset: 'Bitcoin', percentage: 45, value: '$12,450', change: '+8.2%' },
-    { asset: 'Ethereum', percentage: 30, value: '$8,300', change: '+12.4%' },
-    { asset: 'Cardano', percentage: 15, value: '$4,150', change: '-2.1%' },
-    { asset: 'Others', percentage: 10, value: '$2,767', change: '+5.7%' },
-  ];
-
-  const riskMetrics = [
-    { metric: 'Sharpe Ratio', value: '1.24', status: 'Good' },
-    { metric: 'Max Drawdown', value: '-8.5%', status: 'Low' },
-    { metric: 'Beta', value: '0.92', status: 'Stable' },
-    { metric: 'Correlation', value: '0.78', status: 'High' },
-  ];
-
-  const insights = [
-    {
-      type: 'positive',
-      title: 'Strong Performance',
-      description: 'Your portfolio outperformed the market by 3.2% this month',
-      icon: '📈',
-    },
-    {
-      type: 'warning',
-      title: 'High Concentration',
-      description: 'Consider diversifying - 75% in top 2 assets',
-      icon: '⚠️',
-    },
-    {
-      type: 'info',
-      title: 'Rebalancing Due',
-      description: 'Your allocation has drifted 5% from target',
-      icon: '⚖️',
-    },
-  ];
-
-  const getMetricColor = (status: string) => {
-    switch (status) {
-      case 'Good':
-        return '#22c55e';
-      case 'Low':
-        return '#22c55e';
-      case 'Stable':
-        return '#f59e0b';
-      case 'High':
-        return '#ef4444';
-      default:
-        return '#6b7280';
-    }
-  };
-
-  const renderPerformanceMetrics = () => (
-    <View style={styles.metricsGrid}>
-      {performanceData.map((item, index) => (
-        <View key={index} style={styles.metricCard}>
-          <Text style={styles.metricLabel}>{item.label}</Text>
-          <Text style={[styles.metricValue, { color: item.color }]}>
-            {item.value}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-
-  const renderAllocationChart = () => (
-    <View style={styles.allocationContainer}>
-      {allocationData.map((item, index) => (
-        <View key={index} style={styles.allocationItem}>
-          <View style={styles.allocationHeader}>
-            <Text style={styles.assetName}>{item.asset}</Text>
-            <Text style={styles.assetPercentage}>{item.percentage}%</Text>
-          </View>
-          <View style={styles.allocationBar}>
-            <View
-              style={[
-                styles.allocationFill,
-                { width: `${item.percentage}%` },
-              ]}
-            />
-          </View>
-          <View style={styles.allocationDetails}>
-            <Text style={styles.assetValue}>{item.value}</Text>
-            <Text
-              style={[
-                styles.assetChange,
-                { color: item.change.startsWith('+') ? '#22c55e' : '#ef4444' },
-              ]}
-            >
-              {item.change}
-            </Text>
-          </View>
-        </View>
-      ))}
-    </View>
-  );
-
-  const renderRiskMetrics = () => (
-    <View style={styles.riskContainer}>
-      {riskMetrics.map((item, index) => (
-        <View key={index} style={styles.riskItem}>
-          <View style={styles.riskHeader}>
-            <Text style={styles.riskMetric}>{item.metric}</Text>
-            <View
-              style={[
-                styles.riskStatus,
-                { backgroundColor: getMetricColor(item.status) + '20' },
-              ]}
-            >
-              <Text style={[styles.riskStatusText, { color: getMetricColor(item.status) }]}>
-                {item.status}
-              </Text>
-            </View>
-          </View>
-          <Text style={styles.riskValue}>{item.value}</Text>
-        </View>
-      ))}
-    </View>
-  );
-
-  const renderInsights = () => (
-    <View style={styles.insightsContainer}>
-      {insights.map((insight, index) => (
-        <View key={index} style={styles.insightItem}>
-          <Text style={styles.insightIcon}>{insight.icon}</Text>
-          <View style={styles.insightContent}>
-            <Text style={styles.insightTitle}>{insight.title}</Text>
-            <Text style={styles.insightDescription}>{insight.description}</Text>
-          </View>
-        </View>
-      ))}
-    </View>
-  );
+  const isPositive = portfolio.totalProfit >= 0;
+  const riskLevel = portfolio.riskScore < 30 ? 'Low' : portfolio.riskScore < 70 ? 'Medium' : 'High';
+  const riskColor = portfolio.riskScore < 30 ? '#00d4aa' : portfolio.riskScore < 70 ? '#f7931a' : '#ff6b6b';
+  
+  const diversificationLevel = portfolio.diversificationScore < 30 ? 'Poor' : 
+                             portfolio.diversificationScore < 70 ? 'Good' : 'Excellent';
+  const diversificationColor = portfolio.diversificationScore < 30 ? '#ff6b6b' : 
+                              portfolio.diversificationScore < 70 ? '#f7931a' : '#00d4aa';
 
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['rgba(15, 15, 35, 0.98)', 'rgba(26, 26, 46, 0.98)']}
-        style={styles.content}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={['rgba(255, 255, 255, 0.08)', 'rgba(255, 255, 255, 0.03)']}
+        style={styles.gradient}
       >
+        {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>Portfolio Analytics</Text>
-          <TouchableOpacity onPress={() => {}} style={styles.closeButton}>
-            <Text style={styles.closeText}>✕</Text>
+          <Text style={styles.headerTitle}>Portfolio Analytics</Text>
+          <TouchableOpacity style={styles.refreshButton}>
+            <Text style={styles.refreshIcon}>🔄</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Period Selector */}
-        <View style={styles.periodSelector}>
-          {periods.map((period) => (
-            <TouchableOpacity
-              key={period}
-              style={[
-                styles.periodButton,
-                selectedPeriod === period && styles.activePeriod,
-              ]}
-              onPress={() => setSelectedPeriod(period)}
-            >
-              <Text
-                style={[
-                  styles.periodText,
-                  selectedPeriod === period && styles.activePeriodText,
-                ]}
-              >
-                {period}
-              </Text>
-            </TouchableOpacity>
-          ))}
+        {/* Main Stats */}
+        <View style={styles.mainStats}>
+          <View style={styles.statCard}>
+            <Text style={styles.statLabel}>Total Value</Text>
+            <Text style={styles.statValue}>${portfolio.totalValue.toLocaleString()}</Text>
+          </View>
+          <View style={styles.statCard}>
+            <Text style={styles.statLabel}>Total Invested</Text>
+            <Text style={styles.statValue}>${portfolio.totalInvested.toLocaleString()}</Text>
+          </View>
+          <View style={styles.statCard}>
+            <Text style={styles.statLabel}>Total Profit/Loss</Text>
+            <Text style={[
+              styles.statValue,
+              { color: isPositive ? '#00d4aa' : '#ff6b6b' }
+            ]}>
+              {isPositive ? '+' : ''}${portfolio.totalProfit.toLocaleString()}
+            </Text>
+            <Text style={[
+              styles.statPercentage,
+              { color: isPositive ? '#00d4aa' : '#ff6b6b' }
+            ]}>
+              {isPositive ? '+' : ''}{portfolio.profitPercentage.toFixed(2)}%
+            </Text>
+          </View>
         </View>
 
-        {/* Metric Selector */}
-        <View style={styles.metricSelector}>
-          {metrics.map((metric) => (
-            <TouchableOpacity
-              key={metric}
-              style={[
-                styles.metricButton,
-                selectedMetric === metric && styles.activeMetric,
-              ]}
-              onPress={() => setSelectedMetric(metric)}
-            >
-              <Text
-                style={[
-                  styles.metricText,
-                  selectedMetric === metric && styles.activeMetricText,
-                ]}
-              >
-                {metric.charAt(0).toUpperCase() + metric.slice(1)}
+        {/* Performance Metrics */}
+        <View style={styles.metricsContainer}>
+          <Text style={styles.sectionTitle}>Performance Metrics</Text>
+          
+          <View style={styles.metricsGrid}>
+            <View style={styles.metricCard}>
+              <Text style={styles.metricLabel}>Best Performer</Text>
+              <Text style={styles.metricSymbol}>{portfolio.bestPerformer.symbol}</Text>
+              <Text style={[styles.metricValue, { color: '#00d4aa' }]}>
+                +${portfolio.bestPerformer.profit.toLocaleString()}
               </Text>
-            </TouchableOpacity>
-          ))}
+              <Text style={[styles.metricPercentage, { color: '#00d4aa' }]}>
+                +{portfolio.bestPerformer.percentage.toFixed(2)}%
+              </Text>
+            </View>
+            
+            <View style={styles.metricCard}>
+              <Text style={styles.metricLabel}>Worst Performer</Text>
+              <Text style={styles.metricSymbol}>{portfolio.worstPerformer.symbol}</Text>
+              <Text style={[styles.metricValue, { color: '#ff6b6b' }]}>
+                -${Math.abs(portfolio.worstPerformer.loss).toLocaleString()}
+              </Text>
+              <Text style={[styles.metricPercentage, { color: '#ff6b6b' }]}>
+                -{Math.abs(portfolio.worstPerformer.percentage).toFixed(2)}%
+              </Text>
+            </View>
+          </View>
         </View>
 
-        <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
-          {selectedMetric === 'performance' && renderPerformanceMetrics()}
-          {selectedMetric === 'allocation' && renderAllocationChart()}
-          {selectedMetric === 'risk' && renderRiskMetrics()}
-          {selectedMetric === 'insights' && renderInsights()}
-        </ScrollView>
+        {/* Risk & Diversification */}
+        <View style={styles.riskContainer}>
+          <Text style={styles.sectionTitle}>Risk Analysis</Text>
+          
+          <View style={styles.riskGrid}>
+            <View style={styles.riskCard}>
+              <Text style={styles.riskLabel}>Risk Score</Text>
+              <View style={styles.riskBar}>
+                <View style={[
+                  styles.riskFill,
+                  { 
+                    width: `${portfolio.riskScore}%`,
+                    backgroundColor: riskColor
+                  }
+                ]} />
+              </View>
+              <Text style={[styles.riskValue, { color: riskColor }]}>
+                {riskLevel} ({portfolio.riskScore}/100)
+              </Text>
+            </View>
+            
+            <View style={styles.riskCard}>
+              <Text style={styles.riskLabel}>Diversification</Text>
+              <View style={styles.riskBar}>
+                <View style={[
+                  styles.riskFill,
+                  { 
+                    width: `${portfolio.diversificationScore}%`,
+                    backgroundColor: diversificationColor
+                  }
+                ]} />
+              </View>
+              <Text style={[styles.riskValue, { color: diversificationColor }]}>
+                {diversificationLevel} ({portfolio.diversificationScore}/100)
+              </Text>
+            </View>
+          </View>
+        </View>
 
-        {/* Decorative Elements */}
-        <View style={styles.decoration}>
-          <View style={styles.circle1} />
-          <View style={styles.circle2} />
+        {/* Monthly Performance */}
+        <View style={styles.monthlyContainer}>
+          <Text style={styles.sectionTitle}>Monthly Performance</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View style={styles.monthlyChart}>
+              {portfolio.monthlyPerformance.map((performance, index) => (
+                <View key={index} style={styles.monthlyBar}>
+                  <View style={[
+                    styles.monthlyBarFill,
+                    { 
+                      height: `${Math.abs(performance) * 2}%`,
+                      backgroundColor: performance >= 0 ? '#00d4aa' : '#ff6b6b'
+                    }
+                  ]} />
+                  <Text style={styles.monthlyLabel}>
+                    {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][index]}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </ScrollView>
+        </View>
+
+        {/* Quick Actions */}
+        <View style={styles.actionsContainer}>
+          <TouchableOpacity style={styles.actionButton}>
+            <Text style={styles.actionIcon}>📊</Text>
+            <Text style={styles.actionText}>Detailed Analysis</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.actionButton}>
+            <Text style={styles.actionIcon}>📈</Text>
+            <Text style={styles.actionText}>Performance Report</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.actionButton}>
+            <Text style={styles.actionIcon}>⚖️</Text>
+            <Text style={styles.actionText}>Rebalance</Text>
+          </TouchableOpacity>
         </View>
       </LinearGradient>
     </View>
@@ -238,251 +197,173 @@ const PortfolioAnalytics: React.FC<PortfolioAnalyticsProps> = ({ portfolio }) =>
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    marginHorizontal: 16,
+    marginVertical: 8,
+    borderRadius: 16,
     overflow: 'hidden',
+  },
+  gradient: {
+    padding: 20,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+    marginBottom: 20,
   },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '700',
     color: '#ffffff',
   },
-  closeButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(239, 68, 68, 0.2)',
-    justifyContent: 'center',
-    alignItems: 'center',
+  refreshButton: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
-  closeText: {
+  refreshIcon: {
     fontSize: 16,
-    color: '#ffffff',
-    fontWeight: 'bold',
   },
-  periodSelector: {
+  mainStats: {
     flexDirection: 'row',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    gap: 8,
+    justifyContent: 'space-between',
+    marginBottom: 24,
   },
-  periodButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  activePeriod: {
-    backgroundColor: 'rgba(102, 126, 234, 0.3)',
-  },
-  periodText: {
-    fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.7)',
-    fontWeight: '500',
-  },
-  activePeriodText: {
-    color: '#ffffff',
-  },
-  metricSelector: {
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-    gap: 8,
-  },
-  metricButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  activeMetric: {
-    backgroundColor: 'rgba(102, 126, 234, 0.3)',
-  },
-  metricText: {
-    fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.7)',
-    fontWeight: '500',
-  },
-  activeMetricText: {
-    color: '#ffffff',
-  },
-  body: {
+  statCard: {
     flex: 1,
-    padding: 20,
+    alignItems: 'center',
+    padding: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: 12,
+    marginHorizontal: 4,
+  },
+  statLabel: {
+    fontSize: 10,
+    color: 'rgba(255, 255, 255, 0.6)',
+    marginBottom: 4,
+  },
+  statValue: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#ffffff',
+  },
+  statPercentage: {
+    fontSize: 10,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  metricsContainer: {
+    marginBottom: 24,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#ffffff',
+    marginBottom: 12,
   },
   metricsGrid: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 12,
   },
   metricCard: {
-    width: '48%',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    flex: 1,
     padding: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    alignItems: 'center',
   },
   metricLabel: {
-    fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.6)',
-    marginBottom: 8,
-  },
-  metricValue: {
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  allocationContainer: {
-    gap: 16,
-  },
-  allocationItem: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  allocationHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  assetName: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#ffffff',
-  },
-  assetPercentage: {
-    fontSize: 14,
-    color: '#667eea',
-    fontWeight: '600',
-  },
-  allocationBar: {
-    height: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: 4,
-    marginBottom: 8,
-    overflow: 'hidden',
-  },
-  allocationFill: {
-    height: '100%',
-    backgroundColor: '#667eea',
-    borderRadius: 4,
-  },
-  allocationDetails: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  assetValue: {
-    fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.7)',
-  },
-  assetChange: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  riskContainer: {
-    gap: 12,
-  },
-  riskItem: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  riskHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  riskMetric: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#ffffff',
-  },
-  riskStatus: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  riskStatusText: {
     fontSize: 10,
-    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.6)',
+    marginBottom: 4,
   },
-  riskValue: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#ffffff',
-  },
-  insightsContainer: {
-    gap: 12,
-  },
-  insightItem: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  insightIcon: {
-    fontSize: 24,
-    marginRight: 12,
-  },
-  insightContent: {
-    flex: 1,
-  },
-  insightTitle: {
+  metricSymbol: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#ffffff',
     marginBottom: 4,
   },
-  insightDescription: {
+  metricValue: {
     fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.7)',
-    lineHeight: 16,
+    fontWeight: '600',
+    marginBottom: 2,
   },
-  decoration: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    zIndex: 1,
+  metricPercentage: {
+    fontSize: 10,
+    fontWeight: '500',
   },
-  circle1: {
-    position: 'absolute',
-    top: -30,
-    right: -30,
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+  riskContainer: {
+    marginBottom: 24,
   },
-  circle2: {
-    position: 'absolute',
-    bottom: -40,
-    left: -40,
-    width: 120,
+  riskGrid: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  riskCard: {
+    flex: 1,
+    padding: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: 12,
+  },
+  riskLabel: {
+    fontSize: 10,
+    color: 'rgba(255, 255, 255, 0.6)',
+    marginBottom: 8,
+  },
+  riskBar: {
+    height: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 3,
+    marginBottom: 8,
+    overflow: 'hidden',
+  },
+  riskFill: {
+    height: '100%',
+    borderRadius: 3,
+  },
+  riskValue: {
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  monthlyContainer: {
+    marginBottom: 24,
+  },
+  monthlyChart: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
     height: 120,
-    borderRadius: 60,
-    backgroundColor: 'rgba(240, 147, 251, 0.08)',
+    paddingHorizontal: 8,
+  },
+  monthlyBar: {
+    alignItems: 'center',
+    marginHorizontal: 4,
+    flex: 1,
+  },
+  monthlyBarFill: {
+    width: 20,
+    borderRadius: 2,
+    marginBottom: 8,
+  },
+  monthlyLabel: {
+    fontSize: 8,
+    color: 'rgba(255, 255, 255, 0.6)',
+  },
+  actionsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  actionButton: {
+    alignItems: 'center',
+    paddingHorizontal: 12,
+  },
+  actionIcon: {
+    fontSize: 20,
+    marginBottom: 4,
+  },
+  actionText: {
+    fontSize: 10,
+    color: 'rgba(255, 255, 255, 0.7)',
+    textAlign: 'center',
   },
 });
 

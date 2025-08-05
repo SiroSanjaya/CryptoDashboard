@@ -8,13 +8,16 @@ import {
   Alert,
   TextInput,
   RefreshControl,
+  SafeAreaView,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { mockCryptoData, mockPortfolioData, mockNewsData } from '../utils/mockData';
 import PortfolioSummary from '../components/PortfolioSummary';
 import CryptoCard from '../components/CryptoCard';
+
 import MarketCryptoCard from '../components/MarketCryptoCard';
 import NewsFeed from '../components/NewsFeed';
+import EnhancedNewsFeed from '../components/EnhancedNewsFeed';
 import Modal from '../components/Modal';
 import NewsDetailCard from '../components/NewsDetailCard';
 import CryptoDetailCard from '../components/CryptoDetailCard';
@@ -28,6 +31,16 @@ import MenuModal from '../components/MenuModal';
 import NotificationModal from '../components/NotificationModal';
 import PriceAlertModal from '../components/PriceAlertModal';
 import InteractiveChart from '../components/InteractiveChart';
+import EnhancedPortfolioAnalytics from '../components/EnhancedPortfolioAnalytics';
+import TradingFeatures from '../components/TradingFeatures';
+import TradingViewChart from '../components/TradingViewChart';
+import CollapsiblePortfolio from '../components/CollapsiblePortfolio';
+import CompactNavigation from '../components/CompactNavigation';
+import EnhancedMarketCard from '../components/EnhancedMarketCard';
+import QuickTradeModal from '../components/QuickTradeModal';
+import PortfolioAnalytics from '../components/PortfolioAnalytics';
+import NewsDetailScreen from '../components/NewsDetailScreen';
+import CryptoDetailScreen from '../components/CryptoDetailScreen';
 
 const DashboardScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState<'portfolio' | 'market' | 'trades' | 'news' | 'charts'>('portfolio');
@@ -48,6 +61,10 @@ const DashboardScreen: React.FC = () => {
   const [showPriceAlertModal, setShowPriceAlertModal] = useState(false);
   const [selectedCryptoForAlert, setSelectedCryptoForAlert] = useState<any>(null);
   const [priceAlerts, setPriceAlerts] = useState<any[]>([]);
+  const [showQuickTradeModal, setShowQuickTradeModal] = useState(false);
+  const [selectedCryptoForTrade, setSelectedCryptoForTrade] = useState<any>(null);
+  const [showNewsDetail, setShowNewsDetail] = useState(false);
+  const [showCryptoDetail, setShowCryptoDetail] = useState(false);
 
   const handleMenuPress = () => {
     setShowMenuModal(true);
@@ -59,12 +76,12 @@ const DashboardScreen: React.FC = () => {
 
   const handleCryptoPress = (crypto: any) => {
     setSelectedCrypto(crypto);
-    setShowCryptoModal(true);
+    setShowCryptoDetail(true);
   };
 
   const handleNewsPress = (news: any) => {
     setSelectedNews(news);
-    setShowNewsModal(true);
+    setShowNewsDetail(true);
   };
 
   const onRefresh = useCallback(() => {
@@ -115,6 +132,11 @@ const DashboardScreen: React.FC = () => {
     setShowPriceAlertModal(true);
   };
 
+  const handleQuickTrade = (crypto: any) => {
+    setSelectedCryptoForTrade(crypto);
+    setShowQuickTradeModal(true);
+  };
+
   // Filter crypto data based on search query
   const filteredCryptoData = mockCryptoData.filter(crypto =>
     crypto.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -151,23 +173,40 @@ const DashboardScreen: React.FC = () => {
       case 'portfolio':
         return (
           <>
-            <PortfolioSummary portfolio={mockPortfolioData} />
-            
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Your Holdings</Text>
-              <TouchableOpacity>
-                <Text style={styles.viewAllText}>View All</Text>
-              </TouchableOpacity>
-            </View>
+            <CollapsiblePortfolio 
+              portfolio={mockPortfolioData}
+              onViewDetails={() => showToast('Portfolio details coming soon!', 'info')}
+              onViewAllHoldings={() => showToast('All holdings view coming soon!', 'info')}
+            />
 
-            {mockPortfolioData.holdings.map((holding) => (
-              <CryptoCard
-                key={holding.id}
-                crypto={holding}
-                onPress={() => handleCryptoPress(holding)}
-                onLongPress={() => handleCryptoLongPress(holding)}
-              />
-            ))}
+            <PortfolioAnalytics 
+              portfolio={{
+                totalValue: 25000,
+                totalInvested: 22000,
+                totalProfit: 3000,
+                profitPercentage: 13.64,
+                bestPerformer: {
+                  symbol: 'ETH',
+                  profit: 1200,
+                  percentage: 28.4,
+                },
+                worstPerformer: {
+                  symbol: 'ADA',
+                  loss: -150,
+                  percentage: -5.2,
+                },
+                riskScore: 45,
+                diversificationScore: 72,
+                monthlyPerformance: [2.1, -1.5, 4.2, 3.8, -0.9, 6.1, 2.3, -2.1, 5.4, 1.8, -0.7, 3.2],
+              }}
+            />
+
+            <TradingViewChart 
+              data={mockCryptoData}
+              symbol="BTC"
+              onTimeframeChange={(timeframe) => showToast(`Timeframe changed to ${timeframe}`, 'info')}
+              onIndicatorToggle={(indicator) => showToast(`${indicator} indicator toggled`, 'info')}
+            />
 
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Watchlist</Text>
@@ -255,10 +294,19 @@ const DashboardScreen: React.FC = () => {
               )}
             </View>
 
-            {filteredCryptoData.map((crypto) => (
-              <MarketCryptoCard
+            {filteredCryptoData.map((crypto, index) => (
+              <EnhancedMarketCard
                 key={crypto.id}
-                crypto={crypto}
+                crypto={{
+                  symbol: crypto.symbol,
+                  name: crypto.name,
+                  price: crypto.price,
+                  change24h: crypto.change24h,
+                  marketCap: crypto.marketCap,
+                  volume24h: crypto.volume24h,
+                  rank: index + 1,
+                  icon: crypto.icon,
+                }}
                 onPress={() => handleCryptoPress(crypto)}
               />
             ))}
@@ -267,16 +315,29 @@ const DashboardScreen: React.FC = () => {
 
       case 'trades':
         return (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyStateIcon}>📊</Text>
-            <Text style={styles.emptyStateTitle}>Trade History</Text>
-            <Text style={styles.emptyStateText}>
-              Your trading history will appear here. Start trading to see your activity.
-            </Text>
-            <TouchableOpacity style={styles.emptyStateButton} onPress={() => showToast('Trade feature coming soon!', 'info')}>
-              <Text style={styles.emptyStateButtonText}>Start Trading</Text>
-            </TouchableOpacity>
-          </View>
+          <>
+            <TradingFeatures 
+              selectedCrypto={selectedCrypto}
+              onTrade={(tradeData) => {
+                showToast(`Trade executed: ${tradeData.type} ${tradeData.amount} ${selectedCrypto?.symbol}`, 'success');
+              }}
+            />
+            
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Recent Trades</Text>
+              <TouchableOpacity onPress={() => showToast('Trade history coming soon!', 'info')}>
+                <Text style={styles.viewAllText}>View All</Text>
+              </TouchableOpacity>
+            </View>
+            
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyStateIcon}>📊</Text>
+              <Text style={styles.emptyStateTitle}>No Recent Trades</Text>
+              <Text style={styles.emptyStateText}>
+                Your trading history will appear here. Use the trading panel above to start trading.
+              </Text>
+            </View>
+          </>
         );
 
       case 'news':
@@ -288,7 +349,7 @@ const DashboardScreen: React.FC = () => {
                 <Text style={styles.viewAllText}>Refresh</Text>
               </TouchableOpacity>
             </View>
-            <NewsFeed news={mockNewsData} onNewsPress={handleNewsPress} />
+            <EnhancedNewsFeed news={mockNewsData} onNewsPress={handleNewsPress} />
           </>
         );
 
@@ -339,24 +400,14 @@ const DashboardScreen: React.FC = () => {
   };
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <LinearGradient
-        colors={['#667eea', '#764ba2']}
-        style={styles.header}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-      >
-        <View style={styles.headerContent}>
-          <TouchableOpacity onPress={handleMenuPress} style={styles.headerButton}>
-            <Text style={styles.headerButtonText}>☰</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Crypto Dashboard</Text>
-          <TouchableOpacity onPress={handleNotificationPress} style={styles.headerButton}>
-            <Text style={styles.headerButtonText}>🔔</Text>
-          </TouchableOpacity>
-        </View>
-      </LinearGradient>
+    <SafeAreaView style={styles.container}>
+      {/* Compact Navigation */}
+      <CompactNavigation 
+        onSearch={(query) => showToast(`Searching for: ${query}`, 'info')}
+        onMenuPress={handleMenuPress}
+        onNotificationPress={handleNotificationPress}
+        onProfilePress={() => showToast('Profile', 'info')}
+      />
 
       {/* Tab Container */}
       <View style={styles.tabContainer}>
@@ -492,19 +543,49 @@ const DashboardScreen: React.FC = () => {
            />
          )}
        </Modal>
-     </View>
+
+       {/* Quick Trade Modal */}
+       <QuickTradeModal
+         visible={showQuickTradeModal}
+         onClose={() => setShowQuickTradeModal(false)}
+         crypto={selectedCryptoForTrade || {
+           symbol: 'BTC',
+           name: 'Bitcoin',
+           price: 43250.67,
+           change24h: 2.98,
+         }}
+       />
+
+       {/* News Detail Screen */}
+       {selectedNews && (
+         <NewsDetailScreen
+           visible={showNewsDetail}
+           news={selectedNews}
+           onClose={() => setShowNewsDetail(false)}
+         />
+       )}
+
+       {/* Crypto Detail Screen */}
+       {selectedCrypto && (
+         <CryptoDetailScreen
+           visible={showCryptoDetail}
+           crypto={selectedCrypto}
+           onClose={() => setShowCryptoDetail(false)}
+         />
+       )}
+     </SafeAreaView>
    );
  };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0f0f23',
+    backgroundColor: '#0a0a0f',
   },
   header: {
     paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
+    paddingBottom: 16,
+    paddingHorizontal: 16,
   },
   headerContent: {
     flexDirection: 'row',
@@ -512,44 +593,50 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
   headerButtonText: {
-    fontSize: 18,
+    fontSize: 16,
     color: '#ffffff',
   },
   headerTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: 18,
+    fontWeight: '600',
     color: '#ffffff',
+    letterSpacing: 0.5,
   },
   tabContainer: {
     flexDirection: 'row',
-    backgroundColor: '#1a1a2e',
+    backgroundColor: '#111118',
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
   },
   tab: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: 10,
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: 6,
   },
   activeTab: {
-    backgroundColor: 'rgba(102, 126, 234, 0.2)',
+    backgroundColor: 'rgba(34, 197, 94, 0.15)',
   },
   tabText: {
-    fontSize: 14,
+    fontSize: 12,
     color: 'rgba(255, 255, 255, 0.6)',
     fontWeight: '500',
+    letterSpacing: 0.3,
   },
   activeTabText: {
-    color: '#667eea',
+    color: '#22c55e',
   },
   scrollView: {
     flex: 1,
@@ -559,78 +646,80 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingVertical: 12,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 16,
+    fontWeight: '600',
     color: '#ffffff',
+    letterSpacing: 0.3,
   },
   viewAllText: {
-    fontSize: 14,
-    color: '#667eea',
+    fontSize: 12,
+    color: '#22c55e',
     fontWeight: '500',
+    letterSpacing: 0.2,
   },
   sectionActions: {
     flexDirection: 'row',
-    gap: 16,
+    gap: 12,
     alignItems: 'center',
   },
   refreshText: {
-    fontSize: 18,
+    fontSize: 16,
   },
   lastUpdatedContainer: {
     paddingHorizontal: 16,
-    marginBottom: 8,
+    marginBottom: 6,
   },
   lastUpdatedText: {
-    fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.5)',
+    fontSize: 10,
+    color: 'rgba(255, 255, 255, 0.4)',
     fontStyle: 'italic',
   },
   searchContainer: {
     paddingHorizontal: 16,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   searchInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   searchIcon: {
-    fontSize: 16,
-    marginRight: 12,
-    color: 'rgba(255, 255, 255, 0.6)',
+    fontSize: 14,
+    marginRight: 10,
+    color: 'rgba(255, 255, 255, 0.5)',
   },
   searchInput: {
     flex: 1,
-    fontSize: 16,
+    fontSize: 14,
     color: '#ffffff',
     padding: 0,
   },
   clearButton: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: 8,
+    marginLeft: 6,
   },
   clearButtonText: {
-    fontSize: 12,
+    fontSize: 10,
     color: '#ffffff',
-    fontWeight: 'bold',
+    fontWeight: '600',
   },
   searchResults: {
-    fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.6)',
-    marginTop: 8,
+    fontSize: 10,
+    color: 'rgba(255, 255, 255, 0.5)',
+    marginTop: 6,
     marginLeft: 4,
   },
   bottomSpacer: {
@@ -644,85 +733,86 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   emptyStateIcon: {
-    fontSize: 60,
-    marginBottom: 20,
+    fontSize: 48,
+    marginBottom: 16,
   },
   emptyStateTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
+    fontSize: 20,
+    fontWeight: '600',
     color: '#ffffff',
-    marginBottom: 12,
+    marginBottom: 10,
     textAlign: 'center',
+    letterSpacing: 0.3,
   },
   emptyStateText: {
-    fontSize: 16,
-    color: 'rgba(255, 255, 255, 0.7)',
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.6)',
     textAlign: 'center',
-    lineHeight: 24,
-    marginBottom: 30,
+    lineHeight: 20,
+    marginBottom: 24,
   },
   emptyStateButton: {
-    backgroundColor: '#667eea',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
+    backgroundColor: '#22c55e',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 6,
   },
   emptyStateButtonText: {
     color: '#ffffff',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
   },
   fab: {
     position: 'absolute',
     bottom: 30,
     right: 30,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#667eea',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#22c55e',
     justifyContent: 'center',
     alignItems: 'center',
-    elevation: 8,
+    elevation: 6,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
-      height: 4,
+      height: 3,
     },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
   },
   fabText: {
-    fontSize: 24,
+    fontSize: 20,
   },
   alertItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    padding: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    padding: 12,
     marginHorizontal: 16,
-    marginBottom: 8,
-    borderRadius: 12,
+    marginBottom: 6,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   alertCrypto: {
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: 14,
+    fontWeight: '600',
     color: '#ffffff',
   },
   alertPrice: {
-    fontSize: 14,
-    color: '#667eea',
+    fontSize: 12,
+    color: '#22c55e',
     fontWeight: '600',
   },
   alertType: {
-    fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.7)',
-    backgroundColor: 'rgba(102, 126, 234, 0.2)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
+    fontSize: 10,
+    color: 'rgba(255, 255, 255, 0.6)',
+    backgroundColor: 'rgba(34, 197, 94, 0.15)',
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 4,
   },
   emptyAlerts: {
     alignItems: 'center',
@@ -730,13 +820,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   emptyAlertsText: {
-    fontSize: 16,
-    color: 'rgba(255, 255, 255, 0.7)',
-    marginBottom: 8,
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.6)',
+    marginBottom: 6,
   },
   emptyAlertsSubtext: {
-    fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.5)',
+    fontSize: 10,
+    color: 'rgba(255, 255, 255, 0.4)',
     textAlign: 'center',
   },
 });
